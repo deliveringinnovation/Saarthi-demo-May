@@ -52,7 +52,7 @@ body {
 /* ── Shell ───────────────────────────────────────────────── */
 .saarthi-v7 {
   display: grid;
-  grid-template-rows: 48px 1fr 200px 36px;
+  grid-template-rows: 48px 1fr 240px 36px;
   height: 100vh;
   width: 100vw;
   background: var(--bg);

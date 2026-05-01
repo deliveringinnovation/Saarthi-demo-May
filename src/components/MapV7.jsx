@@ -72,9 +72,9 @@ export default function MapV7({ incident, assets, scenario, theme }) {
         type: 'circle',
         source: 'drift-particles',
         paint: {
-          'circle-radius': 8,
+          'circle-radius': 18,
           'circle-color': particleColor,
-          'circle-opacity': 0.04,
+          'circle-opacity': 0.06,
           'circle-blur': 1,
         },
       })
@@ -84,9 +84,9 @@ export default function MapV7({ incident, assets, scenario, theme }) {
         type: 'circle',
         source: 'drift-particles',
         paint: {
-          'circle-radius': ['interpolate', ['linear'], ['get', 'weight'], 0, 2, 1, 4],
+          'circle-radius': ['interpolate', ['linear'], ['get', 'weight'], 0, 3, 1, 6],
           'circle-color': particleColor,
-          'circle-opacity': ['interpolate', ['linear'], ['get', 'weight'], 0, 0.3, 1, 0.85],
+          'circle-opacity': ['interpolate', ['linear'], ['get', 'weight'], 0, 0.45, 1, 0.92],
         },
       })
 
