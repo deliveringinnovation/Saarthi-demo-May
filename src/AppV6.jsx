@@ -81,7 +81,7 @@ export default function AppV6() {
 
   // Allocation calculation
   const { poc, allocations, primary, alternative, confidence } = useMemo(
-    () => allocateMission(SCENARIO.incident, SCENARIO.assets, SCENARIO.environment),
+    () => allocateMission(SCENARIO.incident, SCENARIO.assets, SCENARIO),
     [SCENARIO.environment.wind_speed_kt, SCENARIO.environment.wind_direction_deg]
   )
 

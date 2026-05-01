@@ -4,11 +4,12 @@
  * All decisions transparent, rationale included
  */
 
-// Survival windows by POB (minutes before critical)
+// Survival windows by incident type (hours before critical) — realistic SAR doctrine
+// IAMSAR: cold/cyclone water shortens survival; warm tropical water extends it
 const SURVIVAL_WINDOWS = {
-  small: 120, // 1-5 POB: life raft
-  medium: 90, // 6-20 POB: small vessel
-  large: 120, // 21+ POB: larger vessel
+  small: 4.0,  // 1-5 POB: life raft/PIW — hours in tropical water
+  medium: 6.0, // 6-20 POB: small vessel with engine fire — hours before capsize
+  large: 8.0,  // 21+ POB: larger vessel — hours before critical
 }
 
 function getSurvivalWindow(pob) {
@@ -45,10 +46,11 @@ function canReachTarget(asset, incident, scenario) {
   // Safety margin: endurance must be 0.8x used capacity
   const required_endurance = (transit_hours + min_on_task_hours) / 0.8
 
+  const can_reach = transit_hours < asset.endurance_hours * 0.8
   return {
     distance_nm,
     transit_hours,
-    can_reach: transit_hours < asset.endurance_hours * 0.8,
+    can_reach,
     reason: can_reach
       ? null
       : `Transit ${transit_hours.toFixed(1)}h exceeds endurance (${asset.endurance_hours}h)`,
@@ -83,7 +85,7 @@ function isOperational(asset) {
  */
 
 function calculateTransitUrgency(transit_hours, pob) {
-  const survival_window = getSurvivalWindow(pob) / 60 // Convert to hours
+  const survival_window = getSurvivalWindow(pob) // Already in hours
   const urgency = 1 - Math.min(transit_hours / survival_window, 1.0)
 
   return {
@@ -227,25 +229,32 @@ export function allocateMission(incident, assets, scenario) {
     })
     .sort((a, b) => b.pos - a.pos) // Rank by POS
 
-  // Step 3: Build rationale
+  // Step 3: Build rationale and attach to primary
   const primary = allocations[0]
-  const alternative = allocations[1]
+  const alternative = allocations.find((a, i) => i > 0 && a.status === 'ELIGIBLE')
+
+  if (primary && primary.status === 'ELIGIBLE') {
+    primary.rationale = buildRationale(primary, alternative, poc)
+  }
+  if (alternative) {
+    alternative.rationale = `Alternative to ${primary?.asset?.name || 'primary'}. Regret: ${(((primary?.pos || 0) - alternative.pos) * 100).toFixed(0)}% lower POS.`
+  }
 
   const rationale =
     primary && primary.status === 'ELIGIBLE'
-      ? buildRationale(primary, alternative, poc)
+      ? primary.rationale
       : 'No suitable assets available'
 
   return {
     poc,
     allocations,
     primary: primary && primary.status === 'ELIGIBLE' ? primary : null,
-    alternative: alternative && alternative.status === 'ELIGIBLE' ? alternative : null,
+    alternative: alternative || null,
     rationale,
     confidence:
-      primary && primary.pos > 0.7
+      primary && primary.pos >= 0.70
         ? 'HIGH'
-        : primary && primary.pos > 0.5
+        : primary && primary.pos >= 0.50
           ? 'MEDIUM'
           : 'LOW',
   }

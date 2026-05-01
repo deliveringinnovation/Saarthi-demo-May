@@ -122,10 +122,11 @@ body {
 /* MAIN GRID (4 panels) */
 .main-grid-v6 {
   display: grid;
-  grid-template-columns: 1fr 1.2fr 1fr;
+  grid-template-columns: minmax(220px, 1fr) minmax(320px, 1.4fr) minmax(260px, 1fr);
   flex: 1;
   gap: 0;
   overflow: hidden;
+  min-height: 0;
 }
 
 .panel {

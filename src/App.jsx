@@ -1,3 +1,3 @@
-import AppV6 from './AppV6'
+import AppV7 from './AppV7'
 
-export default AppV6
+export default AppV7
