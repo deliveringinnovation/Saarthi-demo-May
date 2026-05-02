@@ -43,7 +43,7 @@ export default function MapV7({ incident, assets, scenario, theme }) {
         ],
       },
       center: [lkp_lon, lkp_lat],
-      zoom: 7.5,
+      zoom: 6.5,
       attributionControl: false,
     })
 

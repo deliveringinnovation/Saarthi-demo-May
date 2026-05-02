@@ -1,13 +1,12 @@
 import React, { useState } from 'react'
 
-// Fleet hierarchy with parent + child platforms by domain
 const FLEET = {
   air: [
     {
       id: 'dornier',
       name: 'Dornier 228',
       class: 'Maritime Patrol Aircraft',
-      base: 'Cochin NAS',
+      base: 'INS Hansa, Goa',
       status: 'ACTIVE',
       readiness_min: 45,
       children: [],
@@ -16,9 +15,18 @@ const FLEET = {
       id: 'p8i',
       name: 'P-8I Poseidon',
       class: 'Long-Range MPA',
-      base: 'Arakkonam',
-      status: 'STANDBY',
-      readiness_min: 90,
+      base: 'INS Rajali, Arakkonam',
+      status: 'ACTIVE',
+      readiness_min: 60,
+      children: [],
+    },
+    {
+      id: 'chetak_cg',
+      name: 'CG Chetak',
+      class: 'SAR Helicopter',
+      base: 'INS Hansa, Goa',
+      status: 'ACTIVE',
+      readiness_min: 15,
       children: [],
     },
   ],
@@ -48,6 +56,22 @@ const FLEET = {
       ],
     },
     {
+      id: 'shaurya',
+      name: 'ICGS Shaurya',
+      class: 'Fast Patrol Vessel',
+      status: 'ACTIVE',
+      eta_h: null,
+      children: [],
+    },
+    {
+      id: 'samudra',
+      name: 'ICGS Samudra',
+      class: 'Fast Patrol Vessel',
+      status: 'ACTIVE',
+      eta_h: null,
+      children: [],
+    },
+    {
       id: 'kamorta',
       name: 'INS Kamorta',
       class: 'ASW Corvette',
@@ -59,22 +83,26 @@ const FLEET = {
   subsurface: [],
 }
 
-function PlatformRow({ platform, is_parent, expanded, onToggle, allocations }) {
+function PlatformRow({ platform, is_parent, expanded, onToggle, allocations, onSortie }) {
   const alloc = allocations.find((a) => a.asset.id === platform.id)
   const is_eligible = alloc?.status === 'ELIGIBLE'
   const is_primary = is_parent && alloc && allocations[0]?.asset?.id === platform.id
 
   return (
-    <div className={`fleet-row ${is_parent ? 'parent' : 'child'} ${is_primary ? 'primary' : ''} ${platform.status === 'MAINTENANCE' ? 'down' : ''}`}>
+    <div
+      className={`fleet-row ${is_parent ? 'parent' : 'child'} ${is_primary ? 'primary' : ''} ${platform.status === 'MAINTENANCE' ? 'down' : ''}`}
+      onClick={is_parent && alloc && onSortie ? () => onSortie(alloc.asset) : undefined}
+      style={is_parent && alloc ? { cursor: 'pointer' } : undefined}
+    >
       {is_parent && platform.children?.length > 0 ? (
-        <button className="expand-btn" onClick={onToggle}>{expanded ? '▼' : '▶'}</button>
+        <button className="expand-btn" onClick={e => { e.stopPropagation(); onToggle() }}>{expanded ? '▼' : '▶'}</button>
       ) : (
         <span className="expand-spacer">{is_parent ? '·' : '└'}</span>
       )}
 
       <div className="fleet-platform">
         <div className="platform-name">{platform.name}</div>
-        <div className="platform-class">{platform.class}</div>
+        <div className="platform-class">{platform.class}{platform.base ? ` · ${platform.base}` : ''}</div>
       </div>
 
       <div className="platform-meta">
@@ -104,7 +132,7 @@ function PlatformRow({ platform, is_parent, expanded, onToggle, allocations }) {
   )
 }
 
-export default function FleetPanel({ allocations }) {
+export default function FleetPanel({ allocations, onSortie }) {
   const [expanded, setExpanded] = useState({ kolkata: true, vikram: false })
 
   const toggle = (id) => setExpanded((e) => ({ ...e, [id]: !e[id] }))
@@ -120,7 +148,14 @@ export default function FleetPanel({ allocations }) {
         ) : (
           units.map((u) => (
             <React.Fragment key={u.id}>
-              <PlatformRow platform={u} is_parent expanded={expanded[u.id]} onToggle={() => toggle(u.id)} allocations={allocations} />
+              <PlatformRow
+                platform={u}
+                is_parent
+                expanded={expanded[u.id]}
+                onToggle={() => toggle(u.id)}
+                allocations={allocations}
+                onSortie={onSortie}
+              />
               {expanded[u.id] && u.children?.map((c) => (
                 <PlatformRow key={c.id} platform={c} is_parent={false} allocations={allocations} />
               ))}

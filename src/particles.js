@@ -10,6 +10,7 @@ const LEEWAY_COEFFICIENTS = {
   person_in_water: { downwind: 0.014, crosswind: 0.005 },
   sailing_vessel: { downwind: 0.045, crosswind: 0.025 },
   motor_vessel: { downwind: 0.025, crosswind: 0.010 },
+  cargo_vessel: { downwind: 0.022, crosswind: 0.010 },
 }
 
 export function generateDriftParticles(incident, environment, n = 200) {
