@@ -66,7 +66,8 @@ export default function AppV7() {
 
   const dispatch = () => {
     if (!allocation.primary) return
-    const t = new Date().toTimeString().slice(0, 5).replace(':', '') + ':' + new Date().getSeconds().toString().padStart(2, '0')
+    const now = new Date()
+    const t = `${now.getHours().toString().padStart(2, '0')}${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`
     setAuditLog((log) => [
       ...log,
       { t, msg: `► DISPATCH ${allocation.primary.asset.name.toUpperCase()} · POS ${(allocation.primary.pos * 100).toFixed(0)}%`, kind: 'dispatch' },
